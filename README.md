@@ -54,7 +54,7 @@ There's no "mood" column in the dataset, so I created labeled examples with rule
 - Adding taglines to the overview text improved accuracy by ~5 points
 - Increasing labels from 150 to 300 per mood improved accuracy by ~2–3 points
 
-# Model Selection Reasoning: 
+#### Model Selection Reasoning: 
 It had the highest cross-validated accuracy of the three models, it's designed specifically for text classification with word-frequency features like TF-IDF, it works well on small labeled datasets, and unlike Linear SVC it outputs probabilities, which the app uses to rank recommendations by confidence.
 
 ### 4. Recommendations
