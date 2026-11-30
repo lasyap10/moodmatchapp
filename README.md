@@ -41,28 +41,29 @@ There's no "mood" column in the dataset, so I created labeled examples with rule
 ### 3. Model
 - **Features:** TF-IDF on overview + tagline text (unigrams and bigrams, English stop words removed)
 - **Genres are intentionally *not* used as features.** Since labels were built from genre rules,
-  including genres let the model copy the rule: accuracy jumped to ~90%, but it wasn't learning
-  mood language. Training on text alone gives a lower but honest score.
+  including genres lets the model take a shortcut back to those rules instead of learning mood
+  language. In my leakage check, adding genres raised accuracy to **90.2%**, while text alone
+  scored **79.5%**. The lower score is the honest one.
 - **Model comparison** (5-fold stratified cross-validation, 300 labels per mood):
 
 | Model | CV Accuracy |
 |---|---|
-| Logistic Regression | 77.5% |
-| Linear SVC | 78.7% |
-| **Complement Naive Bayes** | **79.7%** ✅ |
+| Logistic Regression | 78.1% |
+| Linear SVC | 78.3% |
+| **Complement Naive Bayes** | **79.5%** ✅ |
 
-- Adding taglines to the overview text improved accuracy by ~5 points
-- Increasing labels from 150 to 300 per mood improved accuracy by ~2–3 points
+- Per-mood F1 scores range from **0.76** (Melancholic) to **0.84** (Scary)
 
-#### Model Selection Reasoning: 
-It had the highest cross-validated accuracy of the three models, it's designed specifically for text classification with word-frequency features like TF-IDF, it works well on small labeled datasets, and unlike Linear SVC it outputs probabilities, which the app uses to rank recommendations by confidence.
+#### Model Selection Reasoning
+Complement Naive Bayes had the highest cross-validated accuracy of the three models, it's designed
+specifically for text classification with word-frequency features like TF-IDF, it works well on small
+labeled datasets, and unlike Linear SVC it outputs probabilities, which the app uses to rank
+recommendations by confidence.
 
 ### 4. Recommendations
 - The final model predicts a mood and confidence score for all 31,221 movies
-- Genre guardrails remove contradictions (e.g. no comedies under Scary)
+- Genre guardrails remove contradictions (e.g. no comedies under Scary, and Scary picks must be Horror)
 - Each click samples **10 random movies** from the **200 the model is most confident about** for that mood
-- I also tested ranking by cosine similarity to each mood's average TF-IDF vector. Model
-  confidence produced better matches for every mood, so I kept confidence.
 
 ---
 
@@ -93,12 +94,8 @@ dialect (regex flags, string escaping, CSV parsing).
 
 ---
 
-## 🔮 Future Improvements
-- Hand-label a separate test set to measure how well predictions match human judgment, not just the labeling rules
-- Try sentence embeddings for richer text features
-- Add movie posters via the TMDB API
+## 🧗 Challenges & What I Learned
 
-## Challenges & What I Learned
 **Migrating from Snowflake to DuckDB**
 SQL that worked in Snowflake broke in DuckDB. `REGEXP_REPLACE` only replaced the first match
 without a `'g'` flag, and backslashes needed different escaping. I learned that "SQL" isn't one
@@ -109,10 +106,10 @@ The Kaggle CSV had malformed rows that crashed the loader, plus placeholder over
 "No overview found." I learned to inspect raw data before trusting it, and to validate row counts
 after each cleaning step.
 
-**Catching my model memorizing rather than learning**
-My first model scored ~90%, but it was trained on genres, the same thing I used to create the
-labels, so it was just copying my rules. Removing genres dropped accuracy to ~80% but made the
-model actually learn from movie descriptions. That taught me to question a score that looks too
+**Catching my model taking a shortcut**
+With genres included as features, the model scored 90.2%, but genres were part of how I created
+the labels, so it was mostly copying my rules. Removing genres dropped accuracy to 79.5% but made
+the model actually learn from movie descriptions. That taught me to question a score that looks too
 good and to think about what the model is really learning.
 
 **Working with AI coding assistants**
@@ -121,3 +118,10 @@ code. The biggest lesson was that AI output still needs verification: I made sur
 piece before keeping it, tested its suggestions against my actual data, and pushed back when
 something didn't fit my goals. It sped up the work, but the decisions about labeling, features,
 and model choice were mine to make and defend.
+
+---
+
+## 🔮 Future Improvements
+- Hand-label a separate test set to measure how well predictions match human judgment, not just the labeling rules
+- Try sentence embeddings for richer text features
+- Add movie posters via the TMDB API
