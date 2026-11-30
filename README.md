@@ -111,7 +111,7 @@ after each cleaning step.
 
 **Catching my model memorizing rather than learning**
 My first model scored ~90%, but it was trained on genres, the same thing I used to create the
-labels, so it was just copying my rules. Removing genres dropped accuracy to ~77% but made the
+labels, so it was just copying my rules. Removing genres dropped accuracy to ~80% but made the
 model actually learn from movie descriptions. That taught me to question a score that looks too
 good and to think about what the model is really learning.
 
